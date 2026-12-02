@@ -1,0 +1,43 @@
+{
+  "dataset": "MIR",
+  "num_nodes": 14460,
+  "modalities": {
+    "text": {
+      "rows": 14460,
+      "dim": 512,
+      "has_ids": true
+    },
+    "image": {
+      "rows": 11532,
+      "dim": 512,
+      "has_ids": true
+    }
+  },
+  "packing": "features downcast to float16; ids, row order and node ids unchanged",
+  "files": {
+    "communities.h5": {
+      "bytes": 93216,
+      "sha256": "e7eb9044a6520547fbf6fbee3296524f637cef351f8e375dba0a8099c0cc59bf"
+    },
+    "graph.txt": {
+      "bytes": 849825,
+      "sha256": "43a2dcdb1c35e987c53b01bfb7fc528b1d5daae623b5283b106503de1de3fbcb"
+    },
+    "image.h5": {
+      "bytes": 13166704,
+      "sha256": "4412d43b3870c69cbb35908edf60b23aeb0173564be24d8a45c27be2833cff68"
+    },
+    "node_mapping.pt": {
+      "bytes": 327691,
+      "sha256": "cb34387d7b43b6b7e51b9d00f0ba4dc84edd4d2228f8fdf20ccc153574b668ca"
+    },
+    "queries.h5": {
+      "bytes": 73024,
+      "sha256": "802bf67ac3479e79599d7789acd67a6c2acb01437abc76ac87f86b0d123f1b98"
+    },
+    "text.h5": {
+      "bytes": 17481584,
+      "sha256": "b76e21409283206be0436033a93b824a451d36f709417e3b0029f6c712f6392d"
+    }
+  }
+}

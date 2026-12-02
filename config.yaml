@@ -1,0 +1,105 @@
+# MOVES — dataset wiring and the bundled demo.
+#
+# The demo ships the real MIRFlickr graph (14,460 nodes, two 512-d modalities)
+# instead of a sample of it, so the reported numbers are directly comparable
+# with the paper's MIR column.  data/mir/ was packed by
+# tools/pack_demo_dataset.py; data/mir/provenance.json records source paths,
+# row counts and file hashes.
+#
+#   python main.py inspect-data --config config.yaml --dataset mir
+#   python main.py run          --config config.yaml --dataset mir
+#
+# To point MOVES at another graph, add an entry under `datasets:` with the
+# fields described in the README's dataset contract.
+
+datasets:
+  mir:
+    num_nodes: 14460
+    edge_path: data/mir/graph.txt
+    node_mapping_path: data/mir/node_mapping.pt
+    query_path: data/mir/queries.h5
+    community_path: data/mir/communities.h5
+    modalities:
+      text: data/mir/text.h5
+      image: data/mir/image.h5
+
+model:
+  num_concepts: 32
+  tau: 0.2
+  tau_e: 0.5
+  tau_z: 0.2
+  lambda_edge: 0.1
+  lambda_sparse: 0.001
+  lambda_div: 0.01
+
+train:
+  # Paper setting: 100 epochs with batch 1024. The first half warms the concept
+  # bank up; the second half adds boundary-edge ranking on query-local
+  # structural cores, which need activations and therefore come after warmup.
+  epochs: 100
+  batch_size: 1024
+  edge_batch_size: 1024
+  learning_rate: 0.005
+  seed: 42
+  device: cpu
+  max_train_nodes: 20000
+  max_train_edges: 100000
+  hard_neg_hops: 2
+  boundary_neg_hops: 1
+  use_hard_negatives: true
+  use_boundary_negatives: true
+  use_query_local_structural_support: true
+  pairwise_ranking_margin: 0.5
+  pairwise_ranking_weight: 1.0
+
+index:
+  rho: 0.9
+  l_min: 2
+  l_max: 8
+  batch_size: 4096
+  top_buffer: 4000
+
+search:
+  top_r: 3
+  top_b: 800
+  b_max: 8000
+  hops: 1
+  max_size: 300
+  max_steps: 300
+  eta: 0.7
+  omega_s: 1.0
+  omega_c: 1.0
+  omega_q: 1.0
+  omega_b: 0.5
+  generation_mode: coverage_oriented
+  include_greedy: true
+  include_diffusion: true
+  include_multi_scale: true
+  include_relaxed_boundary: true
+  query_concept_topk: 3
+  query_concept_lambda_q: 1.0
+  query_concept_lambda_e: 0.5
+  diffusion_restart_alpha: 0.15
+  diffusion_max_iter: 60
+  diffusion_sweep_beta: 1.0
+  diffusion_max_sweep_size: 400
+  diffusion_top_m: 32
+  multi_scale_budgets: [16, 32, 64, 128, 256]
+  relaxed_boundary_budgets: [80, 160, 240, 320, 400]
+  relaxed_prune_targets: [40, 80, 120, 160, 240]
+  dedup_jaccard_threshold: 0.95
+  # Paper online output: at most M_max distinct communities per query, chosen
+  # from the candidate pool under a size limit and a cumulative node budget.
+  community_set_evaluation: true
+  max_communities: 3
+  max_community_size: 300
+  output_budget: 1200
+  # Shared query budget over candidate generation (source admission) plus the
+  # mandatory-expansion policy; both are part of the paper's search process.
+  efficient_policy: true
+  total_work_budget: 400000
+
+run:
+  output_dir: logs/mir
+  checkpoint_dir: checkpoints/mir
+  max_queries: 10

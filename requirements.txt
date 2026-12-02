@@ -1,0 +1,9 @@
+# Runtime dependencies for MOVES.
+#
+# The reference environment used for the paper: Python 3.10, PyTorch 2.x on CPU
+# or CUDA, installed with pip.  Versions are lower bounds, not pins: the code
+# only uses stable torch/numpy/h5py APIs.
+torch>=2.0
+numpy>=1.24
+h5py>=3.8
+PyYAML>=6.0
